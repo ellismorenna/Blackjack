@@ -68,6 +68,10 @@ int comprarCartaJogador(Jogo *jogo) {
 
 // Executa a jogada automática do computador
 void vezComputador(Jogo *jogo) {
+   
+    if (jogo->partidaEncerrada || !jogo->jogadorParou) {
+        return;
+    }
 
     Carta carta;
 
@@ -117,4 +121,13 @@ void finalizarJogo(Jogo *jogo) {
     limparMao(&jogo->maoComputador);
 
     jogo->partidaEncerrada = 1;
+}
+
+int pararJogador(Jogo *jogo){
+    if (jogo->partidaEncerrada || jogo->jogadorParou){
+        return 0;
+    }
+
+    jogo->jogadorParou = 1;
+    return 1;
 }

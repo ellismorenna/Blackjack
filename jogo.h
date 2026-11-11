@@ -36,4 +36,8 @@ void verificarResultado(Jogo *jogo);
 // Libera a memória utilizada
 void finalizarJogo(Jogo *jogo);
 
+
+// Para o jogador parar
+int pararJogador(Jogo *jogo);
+
 #endif
