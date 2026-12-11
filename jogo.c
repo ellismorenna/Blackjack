@@ -1,11 +1,8 @@
+
 #include "jogo.h"
-#include <stdlib.h>
-#include <time.h>
 
 // Inicializa uma nova partida
 void inicializarJogo(Jogo *jogo) {
-
-    srand((unsigned int) time(NULL));
 
     criarBaralho(&jogo->baralho);
     embaralharBaralho(&jogo->baralho);
@@ -26,14 +23,12 @@ void distribuirCartas(Jogo *jogo) {
     for (int i = 0; i < 2; i++) {
 
         if (comprarCarta(&jogo->baralho, &carta)) {
-
             if (!adicionarCarta(&jogo->maoJogador, carta)) {
                 return;
             }
         }
 
         if (comprarCarta(&jogo->baralho, &carta)) {
-
             if (!adicionarCarta(&jogo->maoComputador, carta)) {
                 return;
             }
@@ -58,6 +53,7 @@ int comprarCartaJogador(Jogo *jogo) {
         return 0;
     }
 
+    // Verifica se o jogador ultrapassou 21 pontos
     if (calcularPontuacao(&jogo->maoJogador) > 21) {
         jogo->partidaEncerrada = 1;
         jogo->resultado = COMPUTADOR_VENCEU;
@@ -66,15 +62,28 @@ int comprarCartaJogador(Jogo *jogo) {
     return 1;
 }
 
-// Executa a jogada automática do computador
+// Jogador decide parar
+int pararJogador(Jogo *jogo) {
+
+    if (jogo->partidaEncerrada || jogo->jogadorParou) {
+        return 0;
+    }
+
+    jogo->jogadorParou = 1;
+
+    return 1;
+}
+
+// Executa a vez do computador
 void vezComputador(Jogo *jogo) {
-   
+
     if (jogo->partidaEncerrada || !jogo->jogadorParou) {
         return;
     }
 
     Carta carta;
 
+    // Computador compra até atingir pelo menos 17 pontos
     while (calcularPontuacao(&jogo->maoComputador) < 17) {
 
         if (!comprarCarta(&jogo->baralho, &carta)) {
@@ -89,11 +98,14 @@ void vezComputador(Jogo *jogo) {
     verificarResultado(jogo);
 }
 
-// Determina o vencedor
+// Compara as pontuações e define o vencedor
 void verificarResultado(Jogo *jogo) {
 
-    int pontosJogador = calcularPontuacao(&jogo->maoJogador);
-    int pontosComputador = calcularPontuacao(&jogo->maoComputador);
+    int pontosJogador =
+        calcularPontuacao(&jogo->maoJogador);
+
+    int pontosComputador =
+        calcularPontuacao(&jogo->maoComputador);
 
     if (pontosJogador > 21) {
         jogo->resultado = COMPUTADOR_VENCEU;
@@ -114,20 +126,11 @@ void verificarResultado(Jogo *jogo) {
     jogo->partidaEncerrada = 1;
 }
 
-// Libera a memória utilizada
+// Libera a memória utilizada pelas mãos
 void finalizarJogo(Jogo *jogo) {
 
     limparMao(&jogo->maoJogador);
     limparMao(&jogo->maoComputador);
 
     jogo->partidaEncerrada = 1;
-}
-
-int pararJogador(Jogo *jogo){
-    if (jogo->partidaEncerrada || jogo->jogadorParou){
-        return 0;
-    }
-
-    jogo->jogadorParou = 1;
-    return 1;
 }
