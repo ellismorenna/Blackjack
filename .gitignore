@@ -1,10 +1,10 @@
 # Executáveis do jogo
-pinkjack
-blackjack
+/pinkjack
+/blackjack
 
-# Executáveis dos testes
-teste_*
-baralho_teste*
+# Executáveis dos testes somente na raiz
+/teste_*
+/baralho_teste*
 
 # Arquivos temporários
 *.o
