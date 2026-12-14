@@ -1,0 +1,14 @@
+# Executáveis do jogo
+pinkjack
+blackjack
+
+# Executáveis dos testes
+teste_*
+baralho_teste*
+
+# Arquivos temporários
+*.o
+*.out
+
+# Configurações locais do VS Code
+.vscode/

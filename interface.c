@@ -1,4 +1,3 @@
-
 #include "interface.h"
 #include "jogo.h"
 #include "raylib.h"
@@ -17,6 +16,7 @@ void DesenharTitulo(Font fonte, const char *texto,
                     float centroX, float y, float tamanho) {
 
     if (IsFontValid(fonte)) {
+
         Vector2 dimensoes = MeasureTextEx(
             fonte, texto, tamanho, 2
         );
@@ -36,7 +36,9 @@ void DesenharTitulo(Font fonte, const char *texto,
             fonte, texto, posicao,
             tamanho, 2, DOURADO
         );
+
     } else {
+
         int largura = MeasureText(texto, (int)tamanho);
 
         DrawText(
@@ -122,6 +124,7 @@ void DesenharCarta(Carta carta, int x, int y, int escondida) {
     Rectangle area = {x, y, 85, 115};
 
     if (escondida) {
+
         DrawRectangleRounded(
             area, 0.12f, 10, (Color){158, 36, 94, 255}
         );
@@ -189,6 +192,50 @@ void DesenharMao(const Mao *mao, int y, int esconderPrimeira) {
     }
 }
 
+// Desenha um indicador de turno
+void DesenharIndicadorTurno(const char *texto, int computador) {
+
+    Rectangle area = {340, 90, 320, 42};
+
+    Color fundo = computador
+        ? (Color){158, 36, 94, 255}
+        : ROSA;
+
+    DrawRectangleRounded(area, 0.3f, 12, fundo);
+
+    DrawRectangleRoundedLines(
+        area, 0.3f, 12, DOURADO
+    );
+
+    int largura = MeasureText(texto, 20);
+
+    DrawText(
+        texto,
+        (int)(area.x + (area.width - largura) / 2),
+        101,
+        20,
+        BRANCO
+    );
+}
+
+// Desenha uma mensagem de ação
+void DesenharMensagem(const char *mensagem) {
+
+    if (mensagem == NULL || mensagem[0] == '\0') {
+        return;
+    }
+
+    int largura = MeasureText(mensagem, 20);
+
+    DrawText(
+        mensagem,
+        500 - largura / 2,
+        510,
+        20,
+        ROSA_CLARO
+    );
+}
+
 // Desenha a tela inicial
 void DesenharMenu(Font fonteTitulo, int *telaAtual, int *sair) {
 
@@ -244,56 +291,83 @@ const char *ObterMensagemResultado(int resultado) {
     switch (resultado) {
         case JOGADOR_VENCEU:
             return "VOCE VENCEU!";
+
         case COMPUTADOR_VENCEU:
             return "O COMPUTADOR VENCEU!";
+
         case EMPATE:
             return "EMPATE!";
+
         default:
             return "";
     }
 }
 
 // Desenha a mesa e controla a partida
-void DesenharPartida(Font fonteTitulo, Jogo *jogo,
-                     int *telaAtual, int *novaPartida) {
+void DesenharPartida(
+    Font fonteTitulo,
+    Jogo *jogo,
+    int *telaAtual,
+    int *novaPartida,
+    int *computadorAtivo,
+    double *proximaCompra,
+    const char **mensagem
+) {
 
     DesenharTitulo(
         fonteTitulo, "MESA DE JOGO",
         500, 35, 42
     );
 
+    // Indicador de turno
+    if (jogo->partidaEncerrada) {
+
+        DesenharIndicadorTurno("PARTIDA ENCERRADA", 0);
+
+    } else if (*computadorAtivo) {
+
+        DesenharIndicadorTurno("VEZ DO COMPUTADOR", 1);
+
+    } else {
+
+        DesenharIndicadorTurno("SUA VEZ!", 0);
+    }
+
     // Área do computador
-    DrawText("COMPUTADOR", 140, 125, 24, ROSA_CLARO);
+    DrawText("COMPUTADOR", 140, 145, 24, ROSA_CLARO);
 
     DesenharMao(
         &jogo->maoComputador,
-        160,
+        175,
         !jogo->partidaEncerrada
     );
 
     if (jogo->partidaEncerrada) {
+
         DrawText(
             TextFormat(
                 "PONTOS: %d",
                 calcularPontuacao(&jogo->maoComputador)
             ),
-            720, 185, 22, DOURADO
+            720, 195, 22, DOURADO
         );
+
     } else {
+
         DrawText(
             "PONTOS: ?",
-            720, 185, 22, DOURADO
+            720, 195, 22, DOURADO
         );
     }
 
     DrawLine(100, 320, 900, 320, DOURADO);
 
     // Área do jogador
-    DrawText("SUA MAO", 140, 355, 24, ROSA_CLARO);
+    DrawText("SUA MAO", 140, 345, 24, ROSA_CLARO);
 
     DesenharMao(
         &jogo->maoJogador,
-        390,
+        375,
         0
     );
 
@@ -302,24 +376,23 @@ void DesenharPartida(Font fonteTitulo, Jogo *jogo,
             "PONTOS: %d",
             calcularPontuacao(&jogo->maoJogador)
         ),
-        720, 410, 22, DOURADO
+        720, 395, 22, DOURADO
     );
 
-    // Resultado da partida
+    // Mensagens e resultado
     if (jogo->partidaEncerrada) {
 
-        const char *mensagem =
-            ObterMensagemResultado(jogo->resultado);
-
         DesenharTitulo(
-            fonteTitulo, mensagem,
-            500, 535, 35
+            fonteTitulo,
+            ObterMensagemResultado(jogo->resultado),
+            500, 515, 35
         );
 
         if (DesenharBotao(
             "NOVA PARTIDA",
             (Rectangle){350, 590, 200, 50}
         )) {
+
             *novaPartida = 1;
         }
 
@@ -327,25 +400,47 @@ void DesenharPartida(Font fonteTitulo, Jogo *jogo,
             "MENU",
             (Rectangle){570, 590, 120, 50}
         )) {
+
             *telaAtual = 0;
         }
 
     } else {
 
-        // Botões de ação do jogador
-        if (DesenharBotao(
-            "COMPRAR",
-            (Rectangle){300, 570, 180, 55}
-        )) {
-            comprarCartaJogador(jogo);
-        }
+        DesenharMensagem(*mensagem);
 
-        if (DesenharBotao(
-            "PARAR",
-            (Rectangle){520, 570, 180, 55}
-        )) {
-            if (pararJogador(jogo)) {
-                vezComputador(jogo);
+        // Botões ficam desativados durante a vez do computador
+        if (!*computadorAtivo) {
+
+            if (DesenharBotao(
+                "COMPRAR",
+                (Rectangle){300, 570, 180, 55}
+            )) {
+
+                if (comprarCartaJogador(jogo)) {
+
+                    if (jogo->partidaEncerrada) {
+
+                        *mensagem = "VOCE ULTRAPASSOU 21 PONTOS!";
+
+                    } else {
+
+                        *mensagem = "VOCE COMPROU UMA CARTA!";
+                    }
+                }
+            }
+
+            if (DesenharBotao(
+                "PARAR",
+                (Rectangle){520, 570, 180, 55}
+            )) {
+
+                if (pararJogador(jogo)) {
+
+                    *computadorAtivo = 1;
+                    *proximaCompra = GetTime() + 0.8;
+
+                    *mensagem = "O COMPUTADOR ESTA JOGANDO...";
+                }
             }
         }
     }
@@ -365,6 +460,7 @@ void Iniciar(int largura, int altura, const char *titulo) {
     );
 
     if (IsFontValid(fonteTitulo)) {
+
         SetTextureFilter(
             fonteTitulo.texture,
             TEXTURE_FILTER_BILINEAR
@@ -375,9 +471,37 @@ void Iniciar(int largura, int altura, const char *titulo) {
     int sair = 0;
     int jogoInicializado = 0;
 
+    int computadorAtivo = 0;
+
+    double proximaCompra = 0;
+
+    const char *mensagem = "";
+
     Jogo jogo = {0};
 
     while (!WindowShouldClose() && !sair) {
+
+        // Controla a animação do computador
+        if (
+            telaAtual == 1 &&
+            computadorAtivo &&
+            !jogo.partidaEncerrada &&
+            GetTime() >= proximaCompra
+        ) {
+
+            if (comprarCartaComputador(&jogo)) {
+
+                mensagem = "COMPUTADOR COMPROU UMA CARTA!";
+
+                proximaCompra = GetTime() + 0.8;
+            }
+
+            if (jogo.partidaEncerrada) {
+
+                computadorAtivo = 0;
+                mensagem = "A PARTIDA FOI ENCERRADA!";
+            }
+        }
 
         BeginDrawing();
 
@@ -402,6 +526,8 @@ void Iniciar(int largura, int altura, const char *titulo) {
                 distribuirCartas(&jogo);
 
                 jogoInicializado = 1;
+                computadorAtivo = 0;
+                mensagem = "BOA SORTE!";
             }
 
         } else if (telaAtual == 1) {
@@ -412,13 +538,22 @@ void Iniciar(int largura, int altura, const char *titulo) {
                 fonteTitulo,
                 &jogo,
                 &telaAtual,
-                &novaPartida
+                &novaPartida,
+                &computadorAtivo,
+                &proximaCompra,
+                &mensagem
             );
 
             if (novaPartida) {
+
                 finalizarJogo(&jogo);
+
                 inicializarJogo(&jogo);
                 distribuirCartas(&jogo);
+
+                computadorAtivo = 0;
+                mensagem = "NOVA PARTIDA! BOA SORTE!";
+
                 telaAtual = 1;
             }
         }

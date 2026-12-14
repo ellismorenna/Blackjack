@@ -27,7 +27,10 @@ void distribuirCartas(Jogo *jogo);
 // Compra uma carta para o jogador
 int comprarCartaJogador(Jogo *jogo);
 
-// Executa a jogada automática do computador
+// Compra uma carta para o computador
+int comprarCartaComputador(Jogo *jogo);
+
+// Executa a jogada automática completa do computador
 void vezComputador(Jogo *jogo);
 
 // Determina o vencedor
@@ -36,8 +39,7 @@ void verificarResultado(Jogo *jogo);
 // Libera a memória utilizada
 void finalizarJogo(Jogo *jogo);
 
-
-// Para o jogador parar
+// Permite que o jogador pare
 int pararJogador(Jogo *jogo);
 
 #endif

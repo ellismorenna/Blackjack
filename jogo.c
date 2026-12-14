@@ -1,4 +1,3 @@
-
 #include "jogo.h"
 
 // Inicializa uma nova partida
@@ -55,6 +54,7 @@ int comprarCartaJogador(Jogo *jogo) {
 
     // Verifica se o jogador ultrapassou 21 pontos
     if (calcularPontuacao(&jogo->maoJogador) > 21) {
+
         jogo->partidaEncerrada = 1;
         jogo->resultado = COMPUTADOR_VENCEU;
     }
@@ -74,28 +74,58 @@ int pararJogador(Jogo *jogo) {
     return 1;
 }
 
-// Executa a vez do computador
+// Compra uma carta para o computador
+// Esta função permite realizar a jogada gradualmente
+int comprarCartaComputador(Jogo *jogo) {
+
+    if (jogo->partidaEncerrada || !jogo->jogadorParou) {
+        return 0;
+    }
+
+    // Se já atingiu 17 pontos, encerra a vez
+    if (calcularPontuacao(&jogo->maoComputador) >= 17) {
+
+        verificarResultado(jogo);
+        return 0;
+    }
+
+    Carta carta;
+
+    if (!comprarCarta(&jogo->baralho, &carta)) {
+
+        verificarResultado(jogo);
+        return 0;
+    }
+
+    if (!adicionarCarta(&jogo->maoComputador, carta)) {
+
+        verificarResultado(jogo);
+        return 0;
+    }
+
+    // Verifica se o computador já pode encerrar a vez
+    if (calcularPontuacao(&jogo->maoComputador) >= 17) {
+
+        verificarResultado(jogo);
+    }
+
+    return 1;
+}
+
+// Executa a vez completa do computador
+// Mantida para compatibilidade com os testes anteriores
 void vezComputador(Jogo *jogo) {
 
     if (jogo->partidaEncerrada || !jogo->jogadorParou) {
         return;
     }
 
-    Carta carta;
+    while (!jogo->partidaEncerrada) {
 
-    // Computador compra até atingir pelo menos 17 pontos
-    while (calcularPontuacao(&jogo->maoComputador) < 17) {
-
-        if (!comprarCarta(&jogo->baralho, &carta)) {
-            break;
-        }
-
-        if (!adicionarCarta(&jogo->maoComputador, carta)) {
+        if (!comprarCartaComputador(jogo)) {
             break;
         }
     }
-
-    verificarResultado(jogo);
 }
 
 // Compara as pontuações e define o vencedor
