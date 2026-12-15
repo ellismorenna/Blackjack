@@ -117,4 +117,3 @@ Os testes foram organizados no diretório `testes/`, facilitando sua localizaç�
 
 Projeto desenvolvido individualmente como parte da disciplina de Estruturas de Dados da Universidade Federal de São Carlos (UFSCar), campus Sorocaba.
 
-**Pinkjack — uma nova maneira de jogar Blackjack.**
