@@ -1,0 +1,580 @@
+\documentclass[11pt,brazilian]{article}
+\usepackage{projeto-ed}
+
+% --- Pacotes adicionais (figuras, diagrama e código) -------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{subcaption}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{figuras/}}
+\AtBeginDocument{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabela}}
+
+% --- Macros locais -----------------------------------------------------------
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\CampoValor}[2]{\textbf{#1}:\par\noindent #2\par\noindent\rule{\textwidth}{0.4pt}}
+\newcommand{\EDChecked}{\fbox{\makebox[1.2ex][c]{\rule{0pt}{1.2ex}\raisebox{0.05ex}{\tiny\bfseries X}}}}
+\newenvironment{EntregaChecklistOK}{%
+  \begin{itemize}[label=\EDChecked,leftmargin=2em]
+}{\end{itemize}}
+% Captura de tela com moldura fina
+\newcommand{\shot}[2][\linewidth]{%
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+   \fcolorbox{EDLine}{white}{\includegraphics[width=\dimexpr#1-0.8pt\relax]{#2}}}}
+
+\begin{document}
+\ProjetoHeader{Projeto: Fase 3}{Entrega e demonstração final}
+
+\InfoBox{\textbf{Objetivo da fase.} Demonstrar domínio integrado dos conceitos de Estruturas de Dados por meio de um jogo completo, documentado, testado e apresentado. Esta fase vale \textbf{60\% da nota do trabalho prático}.}
+
+\vspace{0.5cm}
+\CampoValor{Nome do jogo}{Pinkjack}
+
+\vspace{4pt}
+\CampoValor{Link do repositório/arquivo entregue}{\url{https://github.com/ellismorenna/Blackjack}}
+
+\vspace{4pt}
+\CampoValor{Link de demonstração}{\url{https://drive.google.com/file/d/19Vtn030hFxo1mLqFv0HpNjvKmTjfppRX/view?usp=drive_link}}
+
+% =============================================================================
+\section{Equipe e contribuições}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.8cm}p{1.5cm} L L}
+  \toprule
+  & \textbf{RA} & \textbf{Nome completo} & \textbf{Responsabilidades no projeto} \\
+  \midrule
+  1 & 858173 & Ellis Morenna Viana Silva & Desenvolvimento individual e integral do projeto: modelagem e implementação dos TADs, integração das estruturas de dados, implementação das regras do jogo, interface gráfica, testes, depuração e documentação. \\
+  \bottomrule
+\end{tabularx}
+
+% =============================================================================
+\section{Visão geral do jogo}
+\subsection{Objetivo e regras}
+O Pinkjack é um jogo de cartas para um único jogador, desenvolvido em linguagem C, com interface gráfica construída sobre a biblioteca Raylib. Em cada partida, o jogador enfrenta o computador, e o objetivo de ambos é obter uma pontuação o mais próxima possível de 21 pontos sem ultrapassar esse limite. Vence a partida quem alcançar a maior pontuação válida; o participante que ultrapassa 21 pontos ``estoura'' e perde.
+
+As regras implementadas são as seguintes:
+\begin{enumerate}
+  \item \textbf{Preparação.} A cada partida, um baralho de 52 cartas (treze valores em quatro naipes: ouros, copas, paus e espadas) é criado e embaralhado. O jogador e o computador recebem duas cartas cada. Uma das cartas do computador permanece oculta durante a vez do jogador, e a pontuação do computador é exibida como ``?'' enquanto isso ocorre.
+  \item \textbf{Valores das cartas.} As cartas de 2 a 10 valem o próprio número; Valete, Dama e Rei valem 10 pontos; o Ás vale 11 ou 1 ponto, conforme a combinação da mão, de modo a produzir a maior pontuação que não ultrapasse 21.
+  \item \textbf{Vez do jogador.} O jogador escolhe entre \emph{Comprar}, que retira uma carta do topo do baralho e a adiciona à sua mão, e \emph{Parar}, que encerra a sua vez. Se a pontuação ultrapassar 21, a partida é encerrada imediatamente com vitória do computador.
+  \item \textbf{Vez do computador.} Após o jogador parar, a carta oculta é revelada e o computador compra cartas automaticamente, uma por vez e com animação gradual, enquanto sua pontuação for inferior a 17. A jogada termina quando o computador atinge pelo menos 17 pontos ou estoura.
+  \item \textbf{Término.} Se o computador estourar, o jogador vence. Caso contrário, vence o participante com a maior pontuação; pontuações iguais resultam em empate. Ao final, são exibidas todas as cartas, as pontuações e o resultado, e o jogador pode iniciar uma nova partida ou retornar ao menu principal.
+\end{enumerate}
+
+\subsection{Funcionamento demonstrado}
+A Figura~\ref{fig:estados} apresenta os principais estados da aplicação em uma partida: o menu inicial, a distribuição das cartas com a carta do computador oculta, a vez do jogador após uma compra e a tela de resultado. A vez do computador, por ser uma animação, é exibida na demonstração final: cada carta é comprada em um quadro distinto da interface, de modo que a janela continua respondendo enquanto as cartas surgem gradualmente. Cenários adicionais de término de partida são mostrados na Seção~\ref{sec:testes}.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering\shot{menu_final.png}
+    \caption{Menu inicial.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering\shot{mesa_distribuicao.png}
+    \caption{Distribuição inicial; carta do computador oculta.}
+  \end{subfigure}
+
+  \vspace{6pt}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering\shot{mesa_compra.png}
+    \caption{Vez do jogador após comprar uma carta.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering\shot{mesa_encerrada.png}
+    \caption{Partida encerrada, com cartas e pontuações reveladas.}
+  \end{subfigure}
+  \caption{Principais estados do Pinkjack durante uma partida.}
+  \label{fig:estados}
+\end{figure}
+
+% =============================================================================
+\section{Modelagem final}
+\subsection{TADs e estruturas de dados}
+O projeto foi organizado em Tipos Abstratos de Dados (TADs) que separam as estruturas de armazenamento das operações utilizadas pelas regras do jogo. A Tabela~\ref{tab:tads} resume cada TAD, a estrutura que o implementa, suas operações principais e o papel que desempenha na mecânica da partida.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.2cm}}
+  \caption{TADs, estruturas de dados e seu uso na mecânica do jogo.}\label{tab:tads}\\
+  \toprule
+  \textbf{TAD} & \textbf{Estrutura} & \textbf{Operações principais} & \textbf{Uso na mecânica do jogo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{TAD} & \textbf{Estrutura} & \textbf{Operações principais} & \textbf{Uso na mecânica do jogo} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r}{\emph{continua na próxima página}}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Carta & \texttt{struct Carta}, com valor (1 a 13) e naipe (0 a 3) & \cod{obterPontuacao()} & Representa cada carta do baralho e das mãos e determina o valor individual usado na pontuação. \\
+  \addlinespace
+  Pilha & Vetor estático de 52 posições & \cod{inicializarPilha()}, \cod{empilhar()}, \cod{desempilhar()}, \cod{pilhaVazia()}, \cod{pilhaCheia()} & Armazena as cartas disponíveis no baralho e permite retirá-las sempre pelo topo (política LIFO). \\
+  \addlinespace
+  Lista & Lista simplesmente encadeada, com nós alocados dinamicamente & \cod{inicializarLista()}, \cod{inserirNoFinal()}, \cod{listaVazia()}, \cod{liberarLista()} & Armazena dinamicamente as cartas pertencentes à mão de cada participante, crescendo a cada compra. \\
+  \addlinespace
+  Mão & Estrutura que contém uma Lista & \cod{inicializarMao()}, \cod{adicionarCarta()}, \cod{calcularPontuacao()}, \cod{limparMao()} & Gerencia as cartas de cada participante e calcula sua pontuação, incluindo a regra especial do Ás. \\
+  \addlinespace
+  Baralho & Estrutura que contém uma Pilha & \cod{criarBaralho()}, \cod{embaralharBaralho()}, \cod{comprarCarta()}, \cod{baralhoVazio()} & Cria as 52 cartas, embaralha-as e as distribui por meio de compras sucessivas. \\
+  \addlinespace
+  Jogo & Estrutura que reúne o Baralho, duas Mãos e variáveis de controle & \cod{inicializarJogo()}, \cod{distribuirCartas()}, \cod{comprarCartaJogador()}, \cod{pararJogador()}, \cod{comprarCartaComputador()}, \cod{vezComputador()}, \cod{verificarResultado()}, \cod{finalizarJogo()} & Controla o estado da partida, as jogadas dos participantes e a determinação do resultado. \\
+\end{longtable}
+\endgroup
+
+A Pilha foi implementada com vetor de capacidade fixa de 52 posições, enquanto a Lista utiliza encadeamento simples com alocação dinâmica de nós. O TAD Mão emprega a Lista para guardar as cartas de cada participante, e o TAD Baralho emprega a Pilha para organizar as cartas disponíveis. O TAD Jogo integra esses módulos e concentra as regras da partida.
+
+As operações seguem convenções de retorno uniformes, que são exercitadas pelos testes: \cod{empilhar()} retorna 1 em caso de sucesso e 0 se a pilha estiver cheia; \cod{desempilhar()} e \cod{comprarCarta()} retornam 0 quando não há carta a retirar; \cod{pararJogador()} retorna 1 na primeira chamada e 0 se o jogador já tiver parado ou se a partida já estiver encerrada; e \cod{verificarResultado()} devolve 1 para vitória do jogador, 2 para vitória do computador e 3 para empate.
+
+\subsection{Justificativa das escolhas}
+\textbf{Baralho como Pilha em vetor estático.} O baralho possui quantidade fixa e conhecida de cartas (52), e a única forma de acesso necessária durante a partida é a retirada da carta que está no topo. A Pilha atende diretamente a essa necessidade: \cod{empilhar()} e \cod{desempilhar()} executam em tempo constante, $O(1)$, e a política LIFO corresponde à noção de ``topo do baralho''. Como a capacidade é limitada e previamente conhecida, o vetor dispensa alocação dinâmica e simplifica a implementação, além de permitir o controle explícito dos limites (pilha vazia e pilha cheia). Uma alternativa considerada foi representar o baralho por uma lista encadeada; ela se mostrou desnecessária, pois sua flexibilidade de crescimento não é útil para um conjunto de tamanho fixo. Uma fila também permitiria retirar as cartas em sequência após o embaralhamento, mas a Pilha expressa de modo mais fiel o comportamento do baralho e a operação de compra.
+
+\textbf{Mãos como Listas simplesmente encadeadas.} A quantidade de cartas de cada participante varia ao longo da partida: a mão cresce a cada compra e é descartada ao seu final. A lista encadeada permite acrescentar elementos dinamicamente, sem definir previamente uma capacidade máxima nem tratar a situação em que ela seja atingida, e libera a memória ao término da partida. O cálculo da pontuação exige apenas o percorrimento sequencial da lista, com custo proporcional ao número de cartas da mão. Reconhece-se que, por ser pequeno o número máximo de cartas de uma mão que não estoura (onze), um vetor também seria viável; a lista foi preferida por eliminar o controle de capacidade e por exercitar, no contexto do jogo, a alocação dinâmica, o encadeamento por ponteiros e a liberação de nós.
+
+\textbf{Separação entre TADs.} O TAD Mão foi separado da Lista para que o gerenciamento das cartas e o cálculo da pontuação (incluindo o tratamento flexível do Ás) fiquem independentes da estrutura usada no armazenamento. Pelo mesmo motivo, o TAD Baralho foi separado da Pilha: as operações próprias do jogo de cartas --- criação, embaralhamento e compra --- são oferecidas sem expor os detalhes internos da estrutura subjacente. Por fim, o TAD Jogo centraliza as regras e a integração dos demais módulos, o que facilita a manutenção, os testes individuais e a compreensão do funcionamento geral do programa. As estruturas candidatas propostas na Fase~1 (Pilha para o baralho e Lista encadeada para as mãos) foram, assim, confirmadas na implementação.
+
+\subsection{Arquitetura final}
+A arquitetura do Pinkjack foi organizada em módulos independentes, distribuídos entre interface, regras do jogo, TADs de domínio e estruturas básicas. O módulo \texttt{main.c} inicializa o programa: configura o gerador de números aleatórios e aciona a interface. O módulo \texttt{interface.c} utiliza a Raylib para desenhar os elementos gráficos e receber as ações do jogador, comunicando-se com o TAD Jogo para executar as operações correspondentes. O módulo \texttt{jogo.c} coordena a partida com apoio dos TADs Baralho e Mão. O Baralho apoia-se na Pilha, a Mão apoia-se na Lista, e a estrutura Carta é utilizada pelos demais módulos de dados. Como as regras residem em \texttt{jogo.c}, independentes da biblioteca gráfica, foi possível validá-las por programas de teste em linha de comando antes da conclusão da interface.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      mod/.style={draw=EDBlue, fill=EDLight, rounded corners=3pt, thick, minimum width=3.1cm, minimum height=0.95cm, align=center},
+      ext/.style={mod, dashed, draw=EDGray, fill=white},
+      base/.style={mod, draw=EDNavy, minimum width=9.6cm},
+      arr/.style={-{Stealth[length=2.2mm]}, thick, color=EDNavy},
+      lab/.style={font=\scriptsize\itshape, text=EDGray, anchor=east}
+    ]
+    \node[mod] (main) at (-3.6,0)   {\texttt{main.c}\\[-1pt]{\scriptsize inicialização}};
+    \node[mod] (int)  at (0.2,0)    {\texttt{interface.c}\\[-1pt]{\scriptsize janela, desenho e entrada}};
+    \node[ext] (ray)  at (4.6,0)    {Raylib\\[-1pt]{\scriptsize biblioteca externa}};
+    \node[mod] (jogo) at (0.2,-2.0) {\texttt{jogo.c}\\[-1pt]{\scriptsize regras e estado da partida}};
+    \node[mod] (bar)  at (-2.4,-4.0){\texttt{baralho.c}\\[-1pt]{\scriptsize criar, embaralhar, comprar}};
+    \node[mod] (mao)  at (2.8,-4.0) {\texttt{mao.c}\\[-1pt]{\scriptsize cartas e pontuação}};
+    \node[mod] (pil)  at (-2.4,-6.0){\texttt{pilha.c}\\[-1pt]{\scriptsize vetor de 52 posições}};
+    \node[mod] (lis)  at (2.8,-6.0) {\texttt{lista.c}\\[-1pt]{\scriptsize lista encadeada}};
+    \node[base] (car) at (0.2,-8.0) {\texttt{carta.c}: \texttt{struct Carta} (valor e naipe)\\[-1pt]{\scriptsize usada por pilha, lista, mão, baralho e jogo}};
+
+    \draw[arr] (main) -- (int);
+    \draw[arr] (int) -- node[above=1pt,font=\scriptsize]{usa} (ray);
+    \draw[arr] (int) -- node[right,font=\scriptsize]{chama as operações} (jogo);
+    \draw[arr] (jogo) -- (bar);
+    \draw[arr] (jogo) -- (mao);
+    \draw[arr] (bar) -- (pil);
+    \draw[arr] (mao) -- (lis);
+    \draw[arr] (pil) -- (pil |- car.north);
+    \draw[arr] (lis) -- (lis |- car.north);
+
+    \node[lab] at (-5.5,0)    {Interface};
+    \node[lab] at (-5.5,-2.0) {Regras do jogo};
+    \node[lab] at (-5.5,-4.0) {TADs de domínio};
+    \node[lab] at (-5.5,-6.0) {Estruturas de dados};
+    \node[lab] at (-5.5,-8.0) {Dado básico};
+  \end{tikzpicture}
+  \caption{Arquitetura final do Pinkjack: módulos, dependências (``usa'') e integração entre interface, lógica e estruturas de dados.}
+  \label{fig:arquitetura}
+\end{figure}
+
+% =============================================================================
+\section{Implementação}
+A implementação foi organizada em arquivos de código-fonte e cabeçalhos, de modo que cada módulo tenha responsabilidades específicas. A Tabela~\ref{tab:modulos} descreve cada módulo e as decisões de projeto mais relevantes.
+
+\begingroup
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{6.2cm}}
+  \caption{Módulos do projeto, responsabilidades e decisões relevantes.}\label{tab:modulos}\\
+  \toprule
+  \textbf{Módulo/arquivo} & \textbf{Responsabilidade} & \textbf{Decisões relevantes} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Módulo/arquivo} & \textbf{Responsabilidade} & \textbf{Decisões relevantes} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \texttt{main.c} & Inicializar o programa e configurar a geração de números aleatórios. & A semente do gerador é inicializada uma única vez, com base no horário do sistema. \\
+  \texttt{carta.c}, \texttt{carta.h} & Representar as cartas por valor e naipe e determinar sua pontuação individual. & Cartas numéricas mantêm seus valores e figuras valem 10; o Ás vale 1 neste nível, e sua flexibilidade é tratada no cálculo da Mão. \\
+  \texttt{pilha.c}, \texttt{pilha.h} & Implementar a estrutura de Pilha. & Vetor estático de 52 posições, com verificações de limite (pilha vazia e pilha cheia). \\
+  \texttt{lista.c}, \texttt{lista.h} & Implementar a lista simplesmente encadeada. & Alocação dinâmica dos nós e liberação da memória ao finalizar a estrutura. \\
+  \texttt{mao.c}, \texttt{mao.h} & Gerenciar as cartas de cada participante e calcular a pontuação. & Uso do TAD Lista e tratamento flexível do valor do Ás. \\
+  \texttt{baralho.c}, \texttt{baralho.h} & Criar, embaralhar e fornecer cartas. & Criação das 52 cartas e embaralhamento pelo algoritmo Fisher-Yates. \\
+  \texttt{jogo.c}, \texttt{jogo.h} & Controlar as regras e o estado da partida. & Integração dos TADs, controle das jogadas, encerramento da partida e determinação do resultado. \\
+  \texttt{interface.c}, \texttt{interface.h} & Implementar a interface gráfica e a interação com o jogador. & Uso da Raylib, com menu, botões, cartas, indicadores de turno, mensagens e animação das jogadas do computador. \\
+  \texttt{testes/} & Reunir os programas de teste dos TADs e da integração. & Um programa de teste por módulo ou cenário, executável em linha de comando. \\
+  \texttt{assets/} & Armazenar recursos da interface. & Contém a fonte \texttt{PlayfairDisplay.ttf}, que deve permanecer no caminho esperado pelo programa. \\
+\end{longtable}
+\endgroup
+
+\textbf{Embaralhamento.} O baralho é embaralhado pelo algoritmo de Fisher-Yates, que realiza trocas entre posições do vetor de cartas e gera permutações uniformes em tempo $O(n)$. Dessa forma, a ordem das cartas é modificada antes da distribuição, e cada partida parte de um baralho distinto.
+
+\textbf{Cálculo da pontuação.} A pontuação de uma mão é calculada considerando inicialmente cada Ás como 1 ponto. Em seguida, são acrescentados 10 pontos a cada Ás enquanto esse acréscimo não ultrapassar o limite de 21. Assim, o Ás assume o valor 11 sempre que isso favorece a mão sem causar estouro, e o valor 1 em caso contrário.
+
+\textbf{Jogada do computador.} A compra de cartas do computador foi adaptada para ocorrer de forma individual, com uma carta por chamada. Essa decisão permitiu integrar a lógica da partida à animação da interface, exibindo gradualmente as cartas compradas, sem bloquear a atualização da janela. A regra de decisão permanece a mesma: comprar enquanto a pontuação for inferior a 17.
+
+\textbf{Interface.} A interface apresenta um menu inicial e a mesa de jogo, com identidade visual em tons de bordô, rosa e dourado e títulos em fonte Playfair Display. Cada carta exibe seu valor e seu naipe, em vermelho para ouros e copas e em tom escuro para paus e espadas; a carta oculta do computador é mostrada com o verso do baralho e sua pontuação aparece como ``?''. Indicadores de turno e mensagens (por exemplo, ``Sua vez!'' e ``Partida encerrada'') orientam o jogador, e, ao término da partida, são oferecidas as opções de iniciar uma nova partida ou retornar ao menu.
+
+\subsection{Compilação e execução}
+O projeto foi desenvolvido e testado em ambiente macOS, com compilador GCC e a biblioteca gráfica Raylib instalada por meio do gerenciador de pacotes Homebrew. As dependências são:
+\begin{itemize}
+  \item compilador GCC;
+  \item biblioteca Raylib, versão 6.2;
+  \item \texttt{pkg-config}, para obtenção dos parâmetros de compilação e ligação da biblioteca;
+  \item arquivo de fonte \texttt{PlayfairDisplay.ttf}, no diretório \texttt{assets/}.
+\end{itemize}
+
+A compilação é realizada a partir do diretório principal do projeto:
+
+\begin{Verbatim}[frame=single,rulecolor=\color{EDLine},fontsize=\small,framesep=3mm]
+gcc main.c interface.c jogo.c baralho.c mao.c lista.c pilha.c carta.c \
+    -o pinkjack \
+    $(/opt/homebrew/bin/pkg-config --cflags --libs raylib)
+\end{Verbatim}
+
+O caminho \texttt{/opt/homebrew/bin/pkg-config} corresponde à instalação padrão do Homebrew nos Macs com processador Apple Silicon; em outros ambientes, deve-se utilizar o \texttt{pkg-config} disponível no \texttt{PATH}. Após a compilação, o jogo é executado, ainda a partir do diretório principal (para que a fonte em \texttt{assets/} seja encontrada), com:
+
+\begin{Verbatim}[frame=single,rulecolor=\color{EDLine},fontsize=\small,framesep=3mm]
+./pinkjack
+\end{Verbatim}
+
+Os programas de teste são compilados com os módulos que exercitam. Por exemplo, os testes da Carta, da Mão e do Jogo foram compilados e executados, respectivamente, com:
+
+\begin{Verbatim}[frame=single,rulecolor=\color{EDLine},fontsize=\small,framesep=3mm]
+gcc teste_carta.c carta.c -o teste_carta
+gcc teste_mao.c mao.c lista.c carta.c -o teste_mao
+gcc teste_jogo.c jogo.c baralho.c mao.c lista.c pilha.c carta.c -o teste_jogo
+./teste_carta   ./teste_mao   ./teste_jogo
+\end{Verbatim}
+
+% =============================================================================
+\section{Testes e resultados}\label{sec:testes}
+Foram realizados testes individuais de cada TAD e testes de integração, com o objetivo de verificar as estruturas de dados, as operações implementadas e as regras da partida. Os testes contemplam situações normais de uso, os limites das estruturas e as condições específicas de encerramento do jogo. Os programas de teste imprimem os resultados no terminal, e a aprovação é determinada pela comparação com os valores esperados; como os testes que utilizam o baralho embaralhado produzem cartas diferentes a cada execução (por exemplo, a Figura~\ref{fig:t-baralho}), o critério de aprovação é o comportamento esperado, e não valores fixos. Os cenários de estouro e de empate usam mãos controladas, o que torna esses casos reproduzíveis.
+
+\subsection{Testes dos TADs}
+\begingroup
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.9cm} L L >{\raggedright\arraybackslash}p{1.8cm}}
+  \toprule
+  \textbf{TAD (figura)} & \textbf{Cenário e estado inicial} & \textbf{Resultado esperado} & \textbf{Resultado} \\
+  \midrule
+  Carta (Fig.~\ref{fig:t-carta}) & Pontuação de um Ás, de um 10 e de uma Dama. & 1, 10 e 10 pontos. & Aprovado \\
+  \midrule
+  Pilha: ordem LIFO (Fig.~\ref{fig:t-pilha}) & Pilha vazia; inserir 1, 10 e 12 e retirar três vezes. & Pilha vazia no início (1) e não vazia após inserir (0); retiradas na ordem 12, 10, 1; pilha vazia ao final (1). & Aprovado \\
+  \midrule
+  Pilha: limites (Fig.~\ref{fig:t-pilha}) & Retirar de pilha vazia; encher a pilha e inserir mais uma carta. & Retirada impedida (0); pilha cheia reconhecida (1); inserção impedida (0). & Aprovado \\
+  \midrule
+  Lista (Fig.~\ref{fig:t-lista}) & Lista vazia; inserir três cartas; percorrer; liberar. & Vazia e tamanho 0 no início; tamanho 3 após inserir; cartas percorridas na ordem de inserção; vazia e tamanho 0 após liberar. & Aprovado \\
+  \midrule
+  Baralho (Fig.~\ref{fig:t-baralho}) & Criar o baralho, embaralhar, comprar cinco cartas, esvaziá-lo e tentar comprar. & 52 cartas e baralho não vazio; 47 cartas restantes após cinco compras; baralho vazio ao final; compra com baralho vazio retorna falha (0). & Aprovado \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+Um teste de integridade do baralho verificou, adicionalmente, que existem 52 cartas, que cada combinação de valor e naipe aparece exatamente uma vez, que todas as cartas podem ser compradas e que a estrutura fica vazia após a última compra.
+% TODO: se desejar, inserir aqui a captura de tela do programa teste_baralho2.
+
+\textbf{TAD Mão e regra do Ás.} O cálculo da pontuação foi verificado em dez combinações, nas quais o Ás assume o valor 11 ou 1 conforme o resultado da mão (Figuras~\ref{fig:t-mao} e~\ref{fig:t-ases}):
+
+\begingroup
+\small
+\begin{center}
+\begin{tabular}{l c c l}
+  \toprule
+  \textbf{Cenário} & \textbf{Esperado} & \textbf{Obtido} & \textbf{Resultado} \\
+  \midrule
+  Ás + 7 & 18 & 18 & Aprovado \\
+  Ás + 10 & 21 & 21 & Aprovado \\
+  Ás + 7 + 9 & 17 & 17 & Aprovado \\
+  Ás + Ás + 9 & 21 & 21 & Aprovado \\
+  Ás + 10 + 9 & 20 & 20 & Aprovado \\
+  Ás + 5 & 16 & 16 & Aprovado \\
+  Ás + Ás & 12 & 12 & Aprovado \\
+  Ás + Ás + Ás & 13 & 13 & Aprovado \\
+  Ás + 9 + 5 & 15 & 15 & Aprovado \\
+  Ás + Ás + 9 + 5 & 16 & 16 & Aprovado \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\endgroup
+
+\subsection{Testes de integração e regras do jogo}
+O teste de integração do TAD Jogo envolveu os módulos Carta, Pilha, Lista, Mão, Baralho e Jogo e verificou a inicialização da partida, a distribuição das cartas, o cálculo das pontuações, a compra do jogador, a parada, a jogada automática do computador e a determinação do resultado (Figura~\ref{fig:t-jogo}). Os cenários de estouro e de empate foram verificados com mãos controladas (Figuras~\ref{fig:t-estouro} a~\ref{fig:t-empate}).
+
+\begingroup
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} L L >{\raggedright\arraybackslash}p{1.8cm}}
+  \toprule
+  \textbf{Cenário} & \textbf{Entrada e estado inicial} & \textbf{Resultado esperado} & \textbf{Resultado} \\
+  \midrule
+  Inicialização e distribuição (Fig.~\ref{fig:t-jogo}) & Nova partida. & 52 cartas no baralho e partida não encerrada; após distribuir, 2 cartas para cada participante e 48 no baralho. & Aprovado \\
+  \midrule
+  Compra do jogador (Fig.~\ref{fig:t-jogo}) & Jogador com 10 pontos e computador com 15; o jogador compra uma carta. & Compra realizada (1); jogador com 3 cartas e 13 pontos. & Aprovado \\
+  \midrule
+  Parada e jogada do computador (Fig.~\ref{fig:t-jogo}) & O jogador para e tenta parar novamente. & Primeira parada aceita (1) e segunda recusada (0); computador compra até atingir pelo menos 17 pontos (3 cartas, 20 pontos); resultado 2 e partida encerrada. & Aprovado \\
+  \midrule
+  Estouro do jogador (Fig.~\ref{fig:t-estouro}) & Jogador com 20 pontos compra uma carta de valor 2. & Pontuação 22; partida encerrada automaticamente; resultado 2 (vitória do computador). & Aprovado \\
+  \midrule
+  Estouro do computador (Fig.~\ref{fig:t-estouro-comp}) & Jogador com 18 pontos; computador com 16 compra uma carta de valor 6. & Computador com 22 pontos; partida encerrada; resultado 1 (vitória do jogador). & Aprovado \\
+  \midrule
+  Empate (Fig.~\ref{fig:t-empate}) & Jogador e computador com 18 pontos. & Empate identificado; resultado 3; partida encerrada. & Aprovado \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection{Testes da interface gráfica}
+A interface foi verificada por execuções manuais do jogo, observando o funcionamento das ações do jogador, a sequência de jogadas do computador, a atualização das pontuações, a exibição das cartas e o encerramento das partidas. A Figura~\ref{fig:cenarios-gui} e a Figura~\ref{fig:estados} registram os cenários observados:
+
+\begin{itemize}
+  \item \textbf{Estouro do jogador} (Fig.~\ref{fig:cenarios-gui}a): jogador com 27 pontos (Valete, 6, 3 e 8) contra 18 do computador (Ás e 7, com o Ás valendo 11); a partida é encerrada com vitória do computador.
+  \item \textbf{Estouro do computador} (Fig.~\ref{fig:cenarios-gui}b): computador com 23 pontos (6, 2, 5 e 10) contra 19 do jogador (Ás, Dama, 4 e 4, com o Ás valendo 1); a mensagem de vitória do jogador é exibida.
+  \item \textbf{Vitória do computador por pontuação} (Fig.~\ref{fig:estados}d): computador com 21 pontos (6, 5 e Dama) contra 16 do jogador (Ás, 10, 3 e 2).
+  \item \textbf{Carta oculta e Ases múltiplos} (Fig.~\ref{fig:cenarios-gui}c): durante a vez do jogador, a pontuação do computador aparece como ``?''; o jogador, com 10, 6 e dois Ases, tem 18 pontos, pois ambos os Ases valem 1.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{mesa_jogador_estoura.png}
+    \caption{Estouro do jogador.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{mesa_jogador_vence.png}
+    \caption{Estouro do computador.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{mesa_ases.png}
+    \caption{Carta oculta e Ases.}
+  \end{subfigure}
+  \caption{Cenários observados na interface gráfica.}
+  \label{fig:cenarios-gui}
+\end{figure}
+
+\subsection{Evidências dos testes}
+As figuras a seguir reúnem as saídas dos programas de teste executados no terminal.
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\textwidth]{teste_carta.png}
+  \caption{Teste do TAD Carta: pontuação do Ás, do 10 e da Dama.}
+  \label{fig:t-carta}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.72\textwidth]{teste_pilha.png}
+  \caption{Teste do TAD Pilha: ordem LIFO, retirada de pilha vazia, pilha cheia e inserção em pilha cheia.}
+  \label{fig:t-pilha}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.55\textwidth]{teste_lista.png}
+  \caption{Teste do TAD Lista: inicialização, inserção, percorrimento na ordem de inserção, tamanho e liberação.}
+  \label{fig:t-lista}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.85\textwidth]{teste_mao.png}
+  \caption{Teste do TAD Mão: pontuação com Ás. A primeira tentativa de compilação falhou pela ausência de \texttt{stddef.h} (identificador \texttt{NULL}); após a correção, todos os cenários foram aprovados.}
+  \label{fig:t-mao}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.6\textwidth]{teste_ases.png}
+  \caption{Teste adicional de múltiplos Ases na mão.}
+  \label{fig:t-ases}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.7\textwidth]{teste_baralho.png}
+  \caption{Teste do TAD Baralho: 52 cartas, embaralhamento, cinco compras (47 restantes), esvaziamento e compra com baralho vazio.}
+  \label{fig:t-baralho}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.7\textwidth]{teste_jogo.png}
+  \caption{Teste de integração do TAD Jogo: distribuição, compra do jogador, parada, jogada automática do computador e resultado.}
+  \label{fig:t-jogo}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.6\textwidth]{teste_estouro.png}
+  \caption{Teste de estouro do jogador (20 + 2 = 22).}
+  \label{fig:t-estouro}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.7\textwidth]{teste_estouro_computador.png}
+  \caption{Teste de estouro do computador (16 + 6 = 22).}
+  \label{fig:t-estouro-comp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.7\textwidth]{teste_empate.png}
+  \caption{Teste de empate (18 $\times$ 18).}
+  \label{fig:t-empate}
+\end{figure}
+
+\subsection{Problemas encontrados e limitações conhecidas}
+\textbf{Problemas encontrados e corrigidos durante o desenvolvimento.}
+\begin{itemize}
+  \item \textbf{Erro de compilação no módulo Mão:} o uso do identificador \texttt{NULL} sem a inclusão de \texttt{stddef.h} impedia a compilação (Figura~\ref{fig:t-mao}); após a inclusão da biblioteca, a recompilação foi bem-sucedida e os testes foram aprovados.
+  \item \textbf{Integração entre a compra do computador e a animação:} a jogada do computador, inicialmente executada de uma só vez, foi dividida em compras individuais para que a interface pudesse exibi-las gradualmente.
+  \item \textbf{Exibição de cartas na interface:} em versões intermediárias, o naipe das cartas do menu era exibido como ``?'' (Figura~\ref{fig:evolucao}e) e determinadas cartas da mesa apareciam com o valor ``?'' e não eram consideradas na pontuação exibida (Figura~\ref{fig:erro-carta}). Os naipes passaram a ser exibidos por extenso, e as cartas são exibidas e pontuadas corretamente nas versões finais (Figuras~\ref{fig:estados} e~\ref{fig:cenarios-gui}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.55\textwidth]{erro_carta_valor.png}
+  \caption{Versão intermediária da mesa: cartas exibidas com o valor ``?'' e não computadas na pontuação (computador: 3 pontos; jogador: 23 pontos).}
+  \label{fig:erro-carta}
+\end{figure}
+
+\textbf{Limitações que permanecem na versão final.}
+\begin{itemize}
+  \item Os textos da interface são exibidos sem acentuação (por exemplo, ``SUA MAO'' e ``VOCE VENCEU!'').
+  \item Um total de 21 pontos obtido com as duas cartas iniciais não recebe tratamento especial: a partida segue o fluxo normal e o jogador ainda pode comprar ou parar (Figura~\ref{fig:estados}b).
+  \item O computador utiliza uma estratégia única e fixa (comprar enquanto tiver menos de 17 pontos), sem níveis de dificuldade.
+  \item Os programas de teste são executados e conferidos manualmente no terminal, sem um \emph{framework} de testes automatizados.
+  \item O projeto foi compilado e testado apenas em macOS, e o comando de compilação utiliza o caminho do \texttt{pkg-config} do Homebrew.
+\end{itemize}
+
+% =============================================================================
+\section{Evolução e conclusões}
+\subsection{Evolução desde a Fase 2}
+Na Fase~2, o núcleo lógico do jogo (TADs Carta, Pilha, Lista, Mão, Baralho e Jogo) já estava implementado e testado em linha de comando, mas a interface gráfica se limitava a uma janela de fundo rosa e a integração com a lógica não havia sido iniciada. A Tabela~\ref{tab:evolucao} relaciona as pendências registradas naquela fase às soluções adotadas, e a Figura~\ref{fig:evolucao} ilustra a evolução da interface.
+
+\begingroup
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.4cm}}
+  \caption{Pendências da Fase 2 e soluções adotadas na Fase 3.}\label{tab:evolucao}\\
+  \toprule
+  \textbf{Pendência anterior} & \textbf{Solução adotada} & \textbf{Resultado} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Pendência anterior} & \textbf{Solução adotada} & \textbf{Resultado} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Interface gráfica limitada à janela inicial. & Desenho do menu, da mesa, das cartas, das pontuações e dos botões Comprar, Parar, Nova partida e Menu, com a biblioteca Raylib. & Interface completa, com menu, cartas, botões, indicadores de turno e mensagens. \\
+  Integração entre interface e lógica do jogo não iniciada. & Ligação dos botões às operações do TAD Jogo (compra, parada, jogada do computador e verificação do resultado). & Partida completa jogável contra o computador. \\
+  Jogada do computador executada de uma só vez, sem representação visual. & Compra de cartas do computador dividida em chamadas individuais, integradas ao laço da interface. & Cartas do computador exibidas gradualmente, sem bloquear a janela. \\
+  Gerenciamento da memória das mãos ao iniciar uma nova partida. & Liberação das listas das mãos anteriores antes da reinicialização, adotada em \cod{inicializarJogo()} e acionada a cada nova partida iniciada pela interface. & Reinício de partidas e retorno ao menu a partir da própria interface. \\
+  Testes de integração dependentes do baralho aleatório. & Manutenção de cenários controlados para estouro e empate, além do teste de integração com baralho embaralhado. & Comportamentos-limite verificados de forma reproduzível. \\
+  Identidade visual provisória (``Blackjack Rosa''). & Nova identidade ``Pinkjack'', com paleta em bordô, rosa e dourado, fonte Playfair Display e cartas com naipes por extenso. & Aparência coesa em todas as telas. \\
+\end{longtable}
+\endgroup
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{evol_a_janela_rosa.png}
+    \caption{Fase 2: janela inicial.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{evol_b_menu_blackjack_rosa.png}
+    \caption{Primeiro menu (``Blackjack Rosa'').}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{evol_c_mesa_em_preparacao.png}
+    \caption{Mesa provisória.}
+  \end{subfigure}
+
+  \vspace{6pt}
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{evol_d_mesa_intermediaria.png}
+    \caption{Mesa com cartas (versão intermediária).}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{evol_e_menu_nova_identidade.png}
+    \caption{Nova identidade, ainda com naipe ``?''.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}
+    \centering\shot{menu_final.png}
+    \caption{Menu na versão final.}
+  \end{subfigure}
+  \caption{Evolução da interface gráfica da Fase 2 à versão final.}
+  \label{fig:evolucao}
+\end{figure}
+
+\textbf{Decisões da Fase 1 revistas.} Em relação à proposta inicial, o projeto foi refinado em três pontos, todos registrados desde a Fase~2: (i) além dos TADs Baralho e Mão previstos, a Carta, a Pilha, a Lista e o Jogo passaram a constituir módulos próprios, o que tornou explícita a separação entre dados, estruturas e regras; (ii) algumas operações foram renomeadas para refletir seu uso (por exemplo, \cod{retirarCarta()} tornou-se \cod{comprarCarta()}, e \cod{criarMao()}, \cod{inicializarMao()}); (iii) foi acrescentada a operação \cod{pararJogador()}, com a proteção contra paradas repetidas, para controlar a passagem da vez ao computador. As estruturas candidatas (Pilha e Lista encadeada) foram mantidas.
+
+\subsection{Aprendizados e limitações}
+O desenvolvimento do Pinkjack permitiu aplicar os conceitos de Tipos Abstratos de Dados e de estruturas de dados em uma aplicação funcional, evidenciando a importância da organização modular. A implementação da Pilha por vetor possibilitou trabalhar as operações de inserção e remoção pelo topo e o controle de limites; a Lista simplesmente encadeada, por sua vez, exigiu o uso de ponteiros, de alocação dinâmica de memória e da liberação de nós. A integração dos TADs mostrou como estruturas distintas atuam em conjunto para resolver um problema, e a separação de responsabilidades entre os módulos facilitou a implementação, a manutenção e a realização de testes independentes. Outro aprendizado relevante foi o uso de uma biblioteca gráfica externa em linguagem C, integrando a lógica do jogo à interface e às interações do usuário, o que exigiu adaptar a jogada do computador para que ela pudesse ser animada.
+
+Durante o desenvolvimento, foram enfrentados desafios relacionados à compilação, à integração entre módulos, ao gerenciamento de memória e à identificação de erros de lógica. Esses problemas foram tratados por revisões do código, por testes específicos e por novas execuções.
+
+As principais limitações da solução estão registradas na Seção~\ref{sec:testes}. Como extensões futuras, o jogo poderia receber níveis de dificuldade para o computador, tratamento específico para o 21 obtido com as duas cartas iniciais, suporte a acentuação na interface, registro de partidas anteriores, placar de pontuações, testes automatizados e melhorias adicionais na interface gráfica.
+
+% =============================================================================
+\section{Declaração de uso de IA generativa}
+Esta declaração é obrigatória. Marque uma opção e forneça informações suficientes para que o uso seja compreendido e auditado. A equipe permanece responsável por todo o conteúdo, código, testes, referências e decisões entregues.
+
+\EDCheckBox\ \textbf{Não utilizamos IA generativa} na elaboração desta fase.\\[5pt]
+\EDChecked\ \textbf{Utilizamos IA generativa}, conforme registro abaixo.
+
+\begingroup
+\small
+\begin{longtable}{>{\bfseries\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.2cm}}
+  \toprule
+  Ferramenta(s) & ChatGPT (OpenAI) e Claude (Anthropic). \\\midrule
+  Finalidade do uso & \textbf{ChatGPT:} apoio à implementação e ao aprimoramento dos módulos de interface gráfica (\texttt{interface.c} e \texttt{interface.h}) e de lógica do jogo (\texttt{jogo.c} e \texttt{jogo.h}); auxílio na identificação e correção de erros, na compreensão de trechos de código e na integração entre a interface gráfica e a lógica da partida; apoio inicial à estruturação do relatório em LaTeX. \textbf{Claude:} redação, revisão e formatação final deste relatório em LaTeX, a partir do rascunho, dos relatórios das fases anteriores e das evidências fornecidas, incluindo a organização de tabelas e figuras e a elaboração do diagrama de arquitetura em TikZ. \\\midrule
+  Partes afetadas & No código-fonte, o uso de IA generativa ficou restrito aos módulos de interface e de jogo. Na documentação, as ferramentas auxiliaram na estruturação, na redação e na formatação do relatório. Os demais módulos (carta, pilha, lista, mão, baralho e principal) e os programas de teste não foram afetados. \\\midrule
+  Como a saída foi verificada & As sugestões para o código foram analisadas e verificadas por compilação com GCC e execução no macOS, por testes de integração e pela execução prática do jogo, observando as ações do jogador, a sequência de jogadas do computador, a atualização das pontuações, a exibição das cartas e o encerramento das partidas. O texto do relatório foi revisado pela autora e conferido com o código-fonte, com os relatórios das fases anteriores e com as evidências de execução. \\\midrule
+  Erros encontrados e correções realizadas & Foram identificados problemas de compilação e de integração entre módulos, incluindo o uso de funções da biblioteca Raylib e a integração da lógica de compra de cartas do computador com a animação da interface. As sugestões foram revisadas e ajustadas às necessidades do projeto, e as correções foram verificadas por novas compilações, execuções e testes específicos. \\\midrule
+  Registro complementar & Histórico das conversas disponível mediante solicitação. \\
+  \bottomrule
+\end{longtable}
+\endgroup
+
+\vspace{12pt}
+\textbf{Declaração de responsabilidade.}\par
+A responsável pelo projeto declara que revisou criticamente as sugestões fornecidas pela IA generativa, verificou sua aplicação no projeto, compreende o código e as decisões apresentadas e assume responsabilidade pelo código, pelos testes, pelas referências, pela documentação e pela versão final entregue.
+
+\vspace{10pt}
+Data: 14/12/2026\\[8pt]
+Representante do grupo: Ellis Morenna Viana Silva
+
+% =============================================================================
+\newpage
+\section{Roteiro da demonstração final}
+A apresentação será objetiva e priorizará evidências do domínio técnico:
+\begin{enumerate}
+  \item \textbf{Contextualização do jogo:} apresentação do Pinkjack, de seu objetivo e de suas regras.
+  \item \textbf{Execução de uma partida:} demonstração do menu inicial, da distribuição das cartas e das opções disponíveis ao jogador.
+  \item \textbf{Estruturas de dados:} explicação do uso da Pilha no baralho, da Lista nas mãos e da integração dos TADs por meio do TAD Jogo.
+  \item \textbf{Operações centrais:} demonstração da compra de cartas, da parada do jogador, da jogada automática do computador e da determinação do resultado.
+  \item \textbf{Testes:} apresentação dos testes individuais e dos casos-limite, incluindo estouro de pontuação e empate.
+  \item \textbf{Interface:} demonstração dos indicadores de turno, das mensagens de interação e da animação das jogadas do computador.
+  \item \textbf{Perguntas:} esclarecimentos sobre o funcionamento e a implementação.
+\end{enumerate}
+
+\section{Checklist da entrega}
+\begin{EntregaChecklistOK}
+  \item jogo funcional e interface gráfica integrada;
+  \item código-fonte completo e organizado;
+  \item TADs e estruturas identificados e documentados;
+  \item justificativas vinculadas às regras do jogo;
+  \item testes e evidências de execução;
+  \item instruções de compilação e execução;
+  \item limitações conhecidas registradas;
+  \item demonstração final preparada;
+  \item declaração de IA preenchida.
+\end{EntregaChecklistOK}
+
+\end{document}
